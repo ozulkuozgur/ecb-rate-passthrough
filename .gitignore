@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Data (re-created by src/fetch_data.py)
+data/raw/
+
+# macOS and editor files
+.DS_Store
+.vscode/
