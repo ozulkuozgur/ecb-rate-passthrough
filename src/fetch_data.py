@@ -10,14 +10,24 @@ Run from the project root:
 """
 import pandas as pd
 
-DFR_URL = "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?format=csvdata"
+BASE_URL = "https://data-api.ecb.europa.eu/service/data/"
 
-dfr_raw = pd.read_csv(DFR_URL)
+#ECB Data Portal series keys.
+#Look up any series at: https://data.ecb.europa.eu/data/datasets/<DATASET>/<DATASET>.<KEY>
 
-dfr = dfr_raw[["TIME_PERIOD", "OBS_VALUE"]]
+SERIES = {
+    "dfr": "FM/D.U2.EUR.4F.KR.DFR.LEV", #ECB deposit facility rate, daily
+    "overnight": "MIR/M.DE.B.L21.A.R.A.2250.EUR.N", #DE households, overnight deposits, new business
+    "term": "MIR/M.DE.B.L22.F.R.A.2250.EUR.N", #DE households, deposits up to 1 year, new business
+}
 
-dfr.to_csv("data/raw/dfr.csv", index=False)
+def fetch_series(series_key, output_path):
+    url = BASE_URL + series_key + "?format=csvdata"
+    series_raw = pd.read_csv(url)
+    series = series_raw[["TIME_PERIOD", "OBS_VALUE"]]
+    series.to_csv(output_path, index=False)
+    return series
 
-print(dfr.head())
-
-print(dfr.shape)
+for name, key in SERIES.items():
+    series = fetch_series(key, f"data/raw/{name}.csv")
+    print(name, series.shape)
