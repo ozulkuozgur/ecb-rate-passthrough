@@ -10,6 +10,7 @@ Scope:  January 2022 onwards, when the DFR is the binding policy rate
 Run from the project root:
     python src/analyze.py
 """
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -20,6 +21,20 @@ import pandas as pd
 # priced off the main refinancing rate (MRO). July 2022 is the first ECB hike
 # in 11 years; the first half of 2022 shows the pre-hike baseline.
 ANALYSIS_START = "2022-01"
+
+
+def cycle_beta(data, column, start, end):
+    """Return the share of the DFR change from start to end passed on to column."""
+
+    # Change in the bank rate between start and end
+    bank_change = data.loc[end, column] - data.loc[start, column]
+
+    # Change in the DFR over the same window
+    dfr_change = data.loc[end, "dfr"] - data.loc[start, "dfr"]
+
+    # Share of the DFR change passed on to the bank rate
+    return bank_change / dfr_change
+
 
 rates = pd.read_csv("data/processed/rates_monthly.csv")
 
@@ -42,5 +57,18 @@ fig.text(0.01, -0.02, "Source: ECB Data Portal (FM, MIR). Monthly averages.", fo
 Path("figures").mkdir(exist_ok=True)
 fig.savefig("figures/rates_since_2022.png", dpi=150, bbox_inches="tight")
 
+by_month = recent.set_index("month")
+
+# Hiking cycle, found from the data: it ends in the first month the DFR
+# reaches its peak and starts in the last month it was at its pre-hike low.
+hike_end = by_month["dfr"].idxmax()
+before_peak = by_month.loc[:hike_end, "dfr"]
+lowest = before_peak.min()
+hike_start = before_peak[before_peak == lowest].index[-1]
+print(f"Hiking cycle: {hike_start} to {hike_end}")
+
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, hike_start, hike_end)
+    print(f"{column} cycle beta: {beta:.2f}")
 
 
