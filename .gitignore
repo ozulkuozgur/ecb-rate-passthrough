@@ -5,8 +5,8 @@
 __pycache__/
 *.pyc
 
-# Data (re-created by src/fetch_data.py)
-data/raw/
+# Data (re-created by src/fetch_data.py and src/build_dataset.py)
+data/
 
 # macOS and editor files
 .DS_Store
