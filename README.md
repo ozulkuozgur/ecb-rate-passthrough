@@ -7,6 +7,7 @@ How quickly and how fully do German banks pass ECB policy rate changes on to hou
 ## Data
 
 - ECB Deposit Facility Rate (DFR), daily since 1999, from the [ECB Data Portal](https://data.ecb.europa.eu/)
+- German household deposit rates (overnight and up to 1 year, new business), monthly since 2000, from the ECB MFI Interest Rate Statistics (MIR)
 
 ## Setup
 
