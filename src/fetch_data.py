@@ -10,6 +10,8 @@ Output: data/raw/<name>.csv for each series (columns: TIME_PERIOD, OBS_VALUE)
 Run from the project root:
     python src/fetch_data.py
 """
+
+from pathlib import Path
 import pandas as pd
 
 BASE_URL = "https://data-api.ecb.europa.eu/service/data/"
@@ -28,6 +30,7 @@ def fetch_series(series_key, output_path):
     url = BASE_URL + series_key + "?format=csvdata"
     series_raw = pd.read_csv(url)
     series = series_raw[["TIME_PERIOD", "OBS_VALUE"]]
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     series.to_csv(output_path, index=False)
     return series
 
