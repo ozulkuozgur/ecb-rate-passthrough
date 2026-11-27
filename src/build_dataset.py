@@ -14,11 +14,12 @@ Run from the project root:
 """
 
 from pathlib import Path
+
 import pandas as pd
 
 dfr = pd.read_csv("data/raw/dfr.csv")
 
-dfr["month"] = dfr["TIME_PERIOD"].str[:7] 
+dfr["month"] = dfr["TIME_PERIOD"].str[:7]
 
 dfr_monthly = dfr.groupby("month")["OBS_VALUE"].mean()
 
@@ -31,7 +32,6 @@ term = pd.read_csv("data/raw/term.csv")
 term = term.rename(columns={"TIME_PERIOD": "month", "OBS_VALUE": "term"})
 
 rates = dfr_monthly.merge(overnight, on="month").merge(term, on="month")
-
 
 Path("data/processed").mkdir(parents=True, exist_ok=True)
 rates.to_csv("data/processed/rates_monthly.csv", index=False)
