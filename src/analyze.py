@@ -9,6 +9,9 @@ Output: charts in figures/ (used in the README)
 Scope:  January 2022 to September 2026, when the DFR is the binding
         policy rate (see ANALYSIS_START and ANALYSIS_END below)
 
+Notes:  overnight deposits include current accounts (Girokonto);
+        the latest months are provisional and may be revised.
+
 Run from the project root:
     python src/analyze.py
 """
