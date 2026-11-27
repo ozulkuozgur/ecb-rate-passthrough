@@ -39,6 +39,13 @@
   hikes) plus noise from a small DFR change (0.375 pp). Not comparable to completed cycles.
 - Hypothesis (not testable with this data): after the 2022-23 shock savers may have
   become more rate-sensitive, increasing competition for term deposits.
+- Lag analysis (correlation of monthly changes, DFR shifted by k months, k = -3..6):
+  - Term deposits react fast: peak at k = 0 (0.89), almost as high at k = -2 and -1 (0.81–0.82),
+    consistent with anticipation of ECB moves.
+  - Overnight deposits react slowly: correlation rises with k, plateau around k = 3–6, peak k = 4 (0.70).
+  - Correlation measures timing, not size: overnight moves late AND little (beta ~0.1).
+  - Curves are broad, not sharp: consecutive DFR moves and monthly averaging spread the
+    signal across several k. Indicator, not exact measurement.
 
 ## Limitations
 - "Overnight deposits" include current accounts (Girokonto), many at 0%: the

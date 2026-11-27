@@ -105,3 +105,9 @@ for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, new_hike_start, new_hike_end)
     print(f"{column} new hiking beta so far: {beta:.2f}")
 
+changes = by_month[["dfr", "term", "overnight"]].diff()
+for k in range(-3, 7):
+    correlation_term = changes["term"].corr(changes["dfr"].shift(k))
+    correlation_overnight = changes["overnight"].corr(changes["dfr"].shift(k))
+    print(f"lag {k:2d}: term {correlation_term:.2f}, overnight {correlation_overnight:.2f}")
+
