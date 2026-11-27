@@ -46,6 +46,24 @@ def cycle_beta(data, column, start, end):
     return bank_change / dfr_change
 
 
+def peak_beta(data, column, start, dfr_end, search_end):
+    """Return the beta measured at the bank's own peak (or trough) and its month.
+
+    The bank rate is searched from start to search_end: the maximum if the DFR
+    rose from start to dfr_end, the minimum if it fell.
+    """
+
+    dfr_change = data.loc[dfr_end, "dfr"] - data.loc[start, "dfr"]
+
+    window = data.loc[start:search_end, column]
+    if dfr_change > 0:
+        peak_month = window.idxmax()
+    else:
+        peak_month = window.idxmin()
+    bank_change = window[peak_month] - window[start]
+    return bank_change / dfr_change, peak_month
+
+
 rates = pd.read_csv("data/processed/rates_monthly.csv")
 
 recent = rates[(rates["month"] >= ANALYSIS_START) & (rates["month"] <= ANALYSIS_END)]
@@ -117,4 +135,17 @@ for k in range(-3, 7):
     correlation_term = changes["term"].corr(changes["dfr"].shift(k))
     correlation_overnight = changes["overnight"].corr(changes["dfr"].shift(k))
     print(f"lag {k:2d}: term {correlation_term:.2f}, overnight {correlation_overnight:.2f}")
+
+# Peak beta (robustness check): overnight rates react with a lag (see the lag
+# analysis), so measuring the bank rate at the DFR peak could understate
+# pass-through. Here the bank rate is measured at its own peak (hiking) or
+# trough (cutting), searched from the cycle start to the start of the next
+# cycle. The DFR change stays the same as in the cycle beta.
+for column in ["overnight", "term"]:
+    beta, month = peak_beta(by_month, column, hike_start, hike_end, cut_start)
+    print(f"{column} hiking peak beta: {beta:.2f} (bank peak month: {month})")
+
+for column in ["overnight", "term"]:
+    beta, month = peak_beta(by_month, column, cut_start, cut_end, new_hike_start)
+    print(f"{column} cutting peak beta: {beta:.2f} (bank trough month: {month})")
 

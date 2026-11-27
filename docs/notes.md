@@ -46,6 +46,14 @@
   - Correlation measures timing, not size: overnight moves late AND little (beta ~0.1).
   - Curves are broad, not sharp: consecutive DFR moves and monthly averaging spread the
     signal across several k. Indicator, not exact measurement.
+- Robustness, peak beta (bank rate measured at its own peak/trough instead of at the DFR turning point):
+  - Hiking: overnight 0.14 (peak 2024-01, 3 months after the DFR peak), term 0.73 (peak 2023-11, 1 month after).
+    Cycle betas were 0.13 and 0.72.
+  - Cutting: same as cycle betas (overnight 0.08, term 0.75); both troughs in 2025-07, the month the DFR reached its low.
+  - Peak months agree with the lag analysis: term fast, overnight about 3 months behind.
+  - Conclusion: cycle betas do not understate pass-through; the main finding is robust.
+  - Observation (one cycle only): overnight kept rising for 3 months after hikes stopped but stopped falling
+    when cuts stopped. Possible asymmetry, not tested.
 
 ## Limitations
 - "Overnight deposits" include current accounts (Girokonto), many at 0%: the
