@@ -12,6 +12,7 @@ Run from the project root:
 """
 
 from pathlib import Path
+
 import pandas as pd
 
 BASE_URL = "https://data-api.ecb.europa.eu/service/data/"
@@ -20,13 +21,14 @@ BASE_URL = "https://data-api.ecb.europa.eu/service/data/"
 # Look up any series at: https://data.ecb.europa.eu/data/datasets/<DATASET>/<DATASET>.<KEY>
 
 SERIES = {
-    "dfr": "FM/D.U2.EUR.4F.KR.DFR.LEV", # ECB deposit facility rate, daily
-    "overnight": "MIR/M.DE.B.L21.A.R.A.2250.EUR.N", # DE households, overnight deposits, new business
-    "term": "MIR/M.DE.B.L22.F.R.A.2250.EUR.N", # DE households, deposits up to 1 year, new business
+    "dfr": "FM/D.U2.EUR.4F.KR.DFR.LEV",  # ECB deposit facility rate, daily
+    "overnight": "MIR/M.DE.B.L21.A.R.A.2250.EUR.N",  # DE households, overnight deposits, new business
+    "term": "MIR/M.DE.B.L22.F.R.A.2250.EUR.N",  # DE households, deposits up to 1 year, new business
 }
 
 
 def fetch_series(series_key, output_path):
+    """Download an ECB series, keep the date and value columns, save it to output_path and return it."""
     url = BASE_URL + series_key + "?format=csvdata"
     series_raw = pd.read_csv(url)
     series = series_raw[["TIME_PERIOD", "OBS_VALUE"]]
