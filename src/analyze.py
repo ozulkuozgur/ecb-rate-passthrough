@@ -2,10 +2,12 @@
 Analyse how German banks pass ECB rate changes on to household deposits.
 
 Input:  data/processed/rates_monthly.csv (created by src/build_dataset.py)
+
 Output: charts in figures/ (used in the README)
         deposit betas printed to the console
-Scope:  January 2022 onwards, when the DFR is the binding policy rate
-        (see ANALYSIS_START below)
+
+Scope:  January 2022 to September 2026, when the DFR is the binding
+        policy rate (see ANALYSIS_START and ANALYSIS_END below)
 
 Run from the project root:
     python src/analyze.py
@@ -21,6 +23,11 @@ import pandas as pd
 # priced off the main refinancing rate (MRO). July 2022 is the first ECB hike
 # in 11 years; the first half of 2022 shows the pre-hike baseline.
 ANALYSIS_START = "2022-01"
+
+# The study covers a fixed period so that results stay the same when new
+# data arrives. September 2026 is the last month with bank data at the time
+# of the analysis (November 2026).
+ANALYSIS_END = "2026-09"
 
 
 def cycle_beta(data, column, start, end):
@@ -38,7 +45,7 @@ def cycle_beta(data, column, start, end):
 
 rates = pd.read_csv("data/processed/rates_monthly.csv")
 
-recent = rates[rates["month"] >= ANALYSIS_START]
+recent = rates[(rates["month"] >= ANALYSIS_START) & (rates["month"] <= ANALYSIS_END)]
 
 recent["date"] = pd.to_datetime(recent["month"])
 
@@ -65,10 +72,21 @@ hike_end = by_month["dfr"].idxmax()
 before_peak = by_month.loc[:hike_end, "dfr"]
 lowest = before_peak.min()
 hike_start = before_peak[before_peak == lowest].index[-1]
-print(f"Hiking cycle: {hike_start} to {hike_end}")
 
+print(f"Hiking cycle: {hike_start} to {hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start, hike_end)
-    print(f"{column} cycle beta: {beta:.2f}")
+    print(f"{column} hiking beta: {beta:.2f}")
+
+# Cutting cycle, found from the data: it starts in the last month the DFR is
+# at its peak and ends in the first month it reaches its post-peak low.
+# Both searches stay inside the fixed study period.
+cut_start = by_month[by_month["dfr"] == by_month["dfr"].max()].index[-1]
+cut_end = by_month.loc[cut_start:, "dfr"].idxmin()
+
+print(f"Cutting cycle: {cut_start} to {cut_end}")
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, cut_start, cut_end)
+    print(f"{column} cutting beta: {beta:.2f}")
 
 
