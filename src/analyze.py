@@ -3,8 +3,8 @@ Analyse how German banks pass ECB rate changes on to household deposits.
 
 Input:  data/processed/rates_monthly.csv (created by src/build_dataset.py)
 
-Output: charts in figures/ (used in the README)
-        deposit betas printed to the console
+Output: Output: figures/rates_since_2022.png; 
+        cycle betas and lag correlations printed to the console
 
 Scope:  January 2022 to September 2026, when the DFR is the binding
         policy rate (see ANALYSIS_START and ANALYSIS_END below)
@@ -105,6 +105,13 @@ for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, new_hike_start, new_hike_end)
     print(f"{column} new hiking beta so far: {beta:.2f}")
 
+# Lag analysis: when do banks react? Correlate each month's change in the
+# bank rate with the DFR change k months earlier (k > 0: banks lag the ECB)
+# or k months later (k < 0: banks anticipate the ECB). The k with the highest
+# correlation is the typical reaction time. The range -3..6 is fixed in
+# advance: about two ECB meetings ahead, half a year behind. Correlation
+# measures timing, not size (that is the beta). Consecutive DFR moves and
+# monthly averaging spread the peak over several k, so read it as an indicator.
 changes = by_month[["dfr", "term", "overnight"]].diff()
 for k in range(-3, 7):
     correlation_term = changes["term"].corr(changes["dfr"].shift(k))
