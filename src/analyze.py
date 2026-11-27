@@ -89,4 +89,16 @@ for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, cut_start, cut_end)
     print(f"{column} cutting beta: {beta:.2f}")
 
+# New hiking cycle (2026), found from the data: it starts in the last month the
+# DFR is at its post-cut low and ends with the study period, since the cycle is
+# not finished. Betas are "so far": banks adjust with a lag and the DFR change
+# is small, so these values are noisy and not comparable to completed cycles.
+after_cuts = by_month.loc[cut_end:, "dfr"]
+new_hike_start = after_cuts[after_cuts == after_cuts.min()].index[-1]
+new_hike_end = ANALYSIS_END
+
+print(f"New hiking cycle: {new_hike_start} to {new_hike_end}")
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, new_hike_start, new_hike_end)
+    print(f"{column} new hiking beta so far: {beta:.2f}")
 
