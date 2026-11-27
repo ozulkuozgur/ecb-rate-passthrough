@@ -3,7 +3,7 @@ Analyse how German banks pass ECB rate changes on to household deposits.
 
 Input:  data/processed/rates_monthly.csv (created by src/build_dataset.py)
 
-Output: Output: figures/rates_since_2022.png; 
+Output: figures/rates_since_2022.png; 
         cycle betas and lag correlations printed to the console
 
 Scope:  January 2022 to September 2026, when the DFR is the binding
@@ -64,6 +64,33 @@ def peak_beta(data, column, start, dfr_end, search_end):
     return bank_change / dfr_change, peak_month
 
 
+def find_cycles(dfr):
+    """Return the start and end months of the hiking, cutting and new hiking
+    cycles found in a monthly DFR series."""
+
+    # Hiking cycle, found from the data: it ends in the first month the DFR
+    # reaches its peak and starts in the last month it was at its pre-hike low.
+    hike_end = dfr.idxmax()
+    before_peak = dfr.loc[:hike_end]
+    lowest = before_peak.min()
+    hike_start = before_peak[before_peak == lowest].index[-1]
+
+    # Cutting cycle, found from the data: it starts in the last month the DFR is
+    # at its peak and ends in the first month it reaches its post-peak low.
+    # Both searches stay inside the fixed study period.
+    cut_start = dfr[dfr == dfr.max()].index[-1]
+    cut_end = dfr.loc[cut_start:].idxmin()
+
+    # New hiking cycle (2026), found from the data: it starts in the last month
+    # the DFR is at its post-cut low and ends with the study period, since the
+    # cycle is not finished.
+    # is small, so these values are noisy and not comparable to completed cycles.
+    after_cuts = dfr.loc[cut_end:]
+    new_hike_start = after_cuts[after_cuts == after_cuts.min()].index[-1]
+
+    return hike_start, hike_end, cut_start, cut_end, new_hike_start
+
+
 rates = pd.read_csv("data/processed/rates_monthly.csv")
 
 recent = rates[(rates["month"] >= ANALYSIS_START) & (rates["month"] <= ANALYSIS_END)]
@@ -87,35 +114,20 @@ fig.savefig("figures/rates_since_2022.png", dpi=150, bbox_inches="tight")
 
 by_month = recent.set_index("month")
 
-# Hiking cycle, found from the data: it ends in the first month the DFR
-# reaches its peak and starts in the last month it was at its pre-hike low.
-hike_end = by_month["dfr"].idxmax()
-before_peak = by_month.loc[:hike_end, "dfr"]
-lowest = before_peak.min()
-hike_start = before_peak[before_peak == lowest].index[-1]
+hike_start, hike_end, cut_start, cut_end, new_hike_start = find_cycles(by_month["dfr"])
 
 print(f"Hiking cycle: {hike_start} to {hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start, hike_end)
     print(f"{column} hiking beta: {beta:.2f}")
 
-# Cutting cycle, found from the data: it starts in the last month the DFR is
-# at its peak and ends in the first month it reaches its post-peak low.
-# Both searches stay inside the fixed study period.
-cut_start = by_month[by_month["dfr"] == by_month["dfr"].max()].index[-1]
-cut_end = by_month.loc[cut_start:, "dfr"].idxmin()
-
 print(f"Cutting cycle: {cut_start} to {cut_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, cut_start, cut_end)
     print(f"{column} cutting beta: {beta:.2f}")
 
-# New hiking cycle (2026), found from the data: it starts in the last month the
-# DFR is at its post-cut low and ends with the study period, since the cycle is
-# not finished. Betas are "so far": banks adjust with a lag and the DFR change
-# is small, so these values are noisy and not comparable to completed cycles.
-after_cuts = by_month.loc[cut_end:, "dfr"]
-new_hike_start = after_cuts[after_cuts == after_cuts.min()].index[-1]
+# Betas are "so far": banks adjust with a lag and the DFR change is small,
+# so these values are noisy and not comparable to completed cycles.
 new_hike_end = ANALYSIS_END
 
 print(f"New hiking cycle: {new_hike_start} to {new_hike_end}")
