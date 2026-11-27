@@ -16,9 +16,9 @@
   Merged on month (inner join).
 - Deposit beta = change in bank rate / change in DFR over a cycle window.
   Windows are found from the data by rules, not chosen by hand:
-- Hiking: last month at the pre-hike low -> first month at the peak
-- Cutting: last month at the peak -> first month at the post-peak low
-- New hikes 2026: last month at the post-cut low -> end of study period (unfinished)
+  - Hiking: last month at the pre-hike low -> first month at the peak
+  - Cutting: last month at the peak -> first month at the post-peak low
+  - New hikes 2026: last month at the post-cut low -> end of study period (unfinished)
 - Same window for all series (cycle beta) to keep betas comparable; peak beta
   (each series' own peak) considered as a robustness check.
 
@@ -47,8 +47,6 @@
   arrive about 2 months after the reference month.
 - 2026 hiking cycle is unfinished: beta so far, likely a lower bound (lag, small DFR change).
 - Germany only.
-- 2026 hiking cycle is unfinished: betas are "so far", noisy (small DFR change)
-  and may change as banks adjust with a lag.
 
 ## Data quirks (outside the study period)
 - Jan 1999: DFR 2.75% from 4 to 21 Jan (transitional narrow corridor at euro launch).
