@@ -36,7 +36,8 @@
   overnight 0.11, term 1.04
 - Overnight beta is low in all three cycles (0.08 to 0.13): the most robust finding.
 - Term beta above 1 in 2026: likely expectations (1-year deposits price in further
-  hikes) plus noise from a small DFR change (0.375 pp). Not comparable to completed cycles.
+  hikes) plus noise from a small DFR change (0.375 pp). With the end-of-month DFR it is
+  0.78, so the value above 1 depends on the averaging. Not comparable to completed cycles.
 - Hypothesis (not testable with this data): after the 2022-23 shock savers may have
   become more rate-sensitive, increasing competition for term deposits.
 - Lag analysis (correlation of monthly changes, DFR shifted by k months, k = -3..6):
@@ -54,6 +55,17 @@
   - Conclusion: cycle betas do not understate pass-through; the main finding is robust.
   - Observation (one cycle only): overnight kept rising for 3 months after hikes stopped but stopped falling
     when cuts stopped. Possible asymmetry, not tested.
+- Robustness, end-of-month DFR (same cycle rules, DFR on the last day of each month):
+  - Cycles end one month earlier (hiking 2022-06 to 2023-09, cutting 2024-05 to 2025-06),
+    because mid-month ECB decisions show in full in the month they take effect.
+  - Overnight betas unchanged (hiking 0.13, cutting 0.07); term betas 0.03-0.04 lower
+    (hiking 0.68, cutting 0.72).
+  - Part of the lower term betas is a timing mismatch: the end-of-month DFR counts a
+    mid-month hike in full, while the bank's monthly average reflects it only for part
+    of the month. Monthly averages stay the main measure (like-for-like).
+  - 2026 beta so far is very sensitive: term 1.04 (average) vs 0.78 (end of month),
+    overnight 0.11 vs 0.08, because the DFR change is small (0.375 vs 0.50 pp).
+  - Conclusion: completed-cycle findings are robust (term about 70-75%, overnight about 10%).
 
 ## Limitations
 - "Overnight deposits" include current accounts (Girokonto), many at 0%: the

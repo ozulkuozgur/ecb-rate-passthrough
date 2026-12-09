@@ -33,14 +33,14 @@ ANALYSIS_START = "2022-01"
 ANALYSIS_END = "2026-09"
 
 
-def cycle_beta(data, column, start, end):
+def cycle_beta(data, column, start, end, dfr_column="dfr"):
     """Return the share of the DFR change from start to end passed on to column."""
 
     # Change in the bank rate between start and end
     bank_change = data.loc[end, column] - data.loc[start, column]
 
     # Change in the DFR over the same window
-    dfr_change = data.loc[end, "dfr"] - data.loc[start, "dfr"]
+    dfr_change = data.loc[end, dfr_column] - data.loc[start, dfr_column]
 
     # Share of the DFR change passed on to the bank rate
     return bank_change / dfr_change
@@ -116,6 +116,7 @@ by_month = recent.set_index("month")
 
 hike_start, hike_end, cut_start, cut_end, new_hike_start = find_cycles(by_month["dfr"])
 
+
 print(f"Hiking cycle: {hike_start} to {hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start, hike_end)
@@ -160,4 +161,26 @@ for column in ["overnight", "term"]:
 for column in ["overnight", "term"]:
     beta, month = peak_beta(by_month, column, cut_start, cut_end, new_hike_start)
     print(f"{column} cutting peak beta: {beta:.2f} (bank trough month: {month})")
+
+
+hike_start_eom, hike_end_eom, cut_start_eom, cut_end_eom, new_hike_start_eom = find_cycles(by_month["dfr_eom"])
+
+# End-of-month DFR (robustness check): the monthly average splits a mid-month
+# ECB decision over two months. Here the same cycle rules and betas use the DFR
+# on the last day of each month instead, so a decision shows in full in the
+# month it takes effect. Cycles can then end one month earlier.
+print(f"Hiking cycle end of month: {hike_start_eom} to {hike_end_eom}")
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, hike_start_eom, hike_end_eom, dfr_column="dfr_eom")
+    print(f"{column} hiking beta (eom): {beta:.2f}")
+
+print(f"Cutting cycle end of month: {cut_start_eom} to {cut_end_eom}")
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, cut_start_eom, cut_end_eom, dfr_column="dfr_eom")
+    print(f"{column} cutting beta (eom): {beta:.2f}")
+
+print(f"New hiking cycle end of month: {new_hike_start_eom} to {new_hike_end}")
+for column in ["overnight", "term"]:
+    beta = cycle_beta(by_month, column, new_hike_start_eom, new_hike_end, dfr_column="dfr_eom")
+    print(f"{column} new hiking beta so far (eom): {beta:.2f}")
 
