@@ -72,9 +72,12 @@
 ## Limitations
 - "Overnight deposits" include current accounts (Girokonto), many at 0%: the
   average is lower than advertised Tagesgeld offers and the beta is diluted.
+- For overnight deposits the ECB measures "new business" as the rate on all existing
+  balances, so this series reflects the stock, not new offers.
 - Latest months are provisional (OBS_STATUS "P") and may be revised; bank data
   arrive about 2 months after the reference month.
-- 2026 hiking cycle is unfinished: beta so far, likely a lower bound (lag, small DFR change).
+- 2026 hiking cycle is unfinished: beta so far, noisy (small DFR change, lag) and sensitive
+  to the DFR definition (term 1.04 with the monthly average, 0.78 with the end-of-month DFR).
 - Germany only.
 
 ## Data quirks (outside the study period)
