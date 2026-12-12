@@ -84,7 +84,6 @@ def find_cycles(dfr):
     # New hiking cycle (2026), found from the data: it starts in the last month
     # the DFR is at its post-cut low and ends with the study period, since the
     # cycle is not finished.
-    # is small, so these values are noisy and not comparable to completed cycles.
     after_cuts = dfr.loc[cut_end:]
     new_hike_start = after_cuts[after_cuts == after_cuts.min()].index[-1]
 
@@ -116,6 +115,7 @@ by_month = recent.set_index("month")
 
 hike_start, hike_end, cut_start, cut_end, new_hike_start = find_cycles(by_month["dfr"])
 
+print("Cycle betas (monthly average DFR)")
 print(f"Hiking cycle: {hike_start} to {hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start, hike_end)
@@ -153,6 +153,7 @@ for k in range(-3, 7):
 # pass-through. Here the bank rate is measured at its own peak (hiking) or
 # trough (cutting), searched from the cycle start to the start of the next
 # cycle. The DFR change stays the same as in the cycle beta.
+print("\nPeak beta (robustness check)")
 for column in ["overnight", "term"]:
     beta, month = peak_beta(by_month, column, hike_start, hike_end, cut_start)
     print(f"{column} hiking peak beta: {beta:.2f} (bank peak month: {month})")
@@ -161,24 +162,23 @@ for column in ["overnight", "term"]:
     beta, month = peak_beta(by_month, column, cut_start, cut_end, new_hike_start)
     print(f"{column} cutting peak beta: {beta:.2f} (bank trough month: {month})")
 
-
-hike_start_eom, hike_end_eom, cut_start_eom, cut_end_eom, new_hike_start_eom = find_cycles(by_month["dfr_eom"])
-
 # End-of-month DFR (robustness check): the monthly average splits a mid-month
 # ECB decision over two months. Here the same cycle rules and betas use the DFR
 # on the last day of each month instead, so a decision shows in full in the
 # month it takes effect. Cycles can then end one month earlier.
-print(f"Hiking cycle end of month: {hike_start_eom} to {hike_end_eom}")
+print("\nEnd-of-month DFR (robustness check)")
+hike_start_eom, hike_end_eom, cut_start_eom, cut_end_eom, new_hike_start_eom = find_cycles(by_month["dfr_eom"])
+print(f"Hiking cycle (eom): {hike_start_eom} to {hike_end_eom}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start_eom, hike_end_eom, dfr_column="dfr_eom")
     print(f"{column} hiking beta (eom): {beta:.2f}")
 
-print(f"Cutting cycle end of month: {cut_start_eom} to {cut_end_eom}")
+print(f"Cutting cycle (eom): {cut_start_eom} to {cut_end_eom}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, cut_start_eom, cut_end_eom, dfr_column="dfr_eom")
     print(f"{column} cutting beta (eom): {beta:.2f}")
 
-print(f"New hiking cycle end of month: {new_hike_start_eom} to {new_hike_end}")
+print(f"New hiking cycle (eom): {new_hike_start_eom} to {new_hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, new_hike_start_eom, new_hike_end, dfr_column="dfr_eom")
     print(f"{column} new hiking beta so far (eom): {beta:.2f}")
@@ -187,19 +187,19 @@ for column in ["overnight", "term"]:
 # The unfinished 2026 cycle is left out, because its beta depends strongly on
 # the DFR definition (see the end-of-month check) and is not comparable.
 overnight_betas = [
-    cycle_beta(by_month, "overnight", hike_start, hike_end), 
+    cycle_beta(by_month, "overnight", hike_start, hike_end),
     cycle_beta(by_month, "overnight", cut_start, cut_end),
-    ]
+]
 term_betas = [
-    cycle_beta(by_month, "term", hike_start, hike_end), 
+    cycle_beta(by_month, "term", hike_start, hike_end),
     cycle_beta(by_month, "term", cut_start, cut_end),
-    ]
+]
 
 fig, ax = plt.subplots(figsize=(8, 5))
 group_centers = [0, 1]
 width = 0.35
-overnight_bars = ax.bar([c - width/2 for c in group_centers], overnight_betas, width, label="Overnight deposits")
-term_bars = ax.bar([c + width/2 for c in group_centers], term_betas, width, label="Term deposits (up to 1 year)")
+overnight_bars = ax.bar([c - width / 2 for c in group_centers], overnight_betas, width, label="Overnight deposits")
+term_bars = ax.bar([c + width / 2 for c in group_centers], term_betas, width, label="Term deposits (up to 1 year)")
 ax.bar_label(overnight_bars, fmt="%.2f")
 ax.bar_label(term_bars, fmt="%.2f")
 ax.set_xticks(group_centers, ["Hiking 2022-23", "Cutting 2024-25"])
