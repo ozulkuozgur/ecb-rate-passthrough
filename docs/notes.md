@@ -66,6 +66,8 @@
   - 2026 beta so far is very sensitive: term 1.04 (average) vs 0.78 (end of month),
     overnight 0.11 vs 0.08, because the DFR change is small (0.375 vs 0.50 pp).
   - Conclusion: completed-cycle findings are robust (term about 70-75%, overnight about 10%).
+- Summary chart (figures/deposit_betas.png): cycle betas for the two completed cycles.
+  The 2026 cycle is left out because its beta depends on the DFR definition.
 
 ## Limitations
 - "Overnight deposits" include current accounts (Girokonto), many at 0%: the

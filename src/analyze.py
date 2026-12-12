@@ -3,7 +3,7 @@ Analyse how German banks pass ECB rate changes on to household deposits.
 
 Input:  data/processed/rates_monthly.csv (created by src/build_dataset.py)
 
-Output: figures/rates_since_2022.png; 
+Output: figures/rates_since_2022.png and figures/deposit_betas.png;
         cycle betas and lag correlations printed to the console
 
 Scope:  January 2022 to September 2026, when the DFR is the binding
@@ -116,7 +116,6 @@ by_month = recent.set_index("month")
 
 hike_start, hike_end, cut_start, cut_end, new_hike_start = find_cycles(by_month["dfr"])
 
-
 print(f"Hiking cycle: {hike_start} to {hike_end}")
 for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, hike_start, hike_end)
@@ -184,3 +183,31 @@ for column in ["overnight", "term"]:
     beta = cycle_beta(by_month, column, new_hike_start_eom, new_hike_end, dfr_column="dfr_eom")
     print(f"{column} new hiking beta so far (eom): {beta:.2f}")
 
+# Summary chart of the main result: cycle betas for the two completed cycles.
+# The unfinished 2026 cycle is left out, because its beta depends strongly on
+# the DFR definition (see the end-of-month check) and is not comparable.
+overnight_betas = [
+    cycle_beta(by_month, "overnight", hike_start, hike_end), 
+    cycle_beta(by_month, "overnight", cut_start, cut_end),
+    ]
+term_betas = [
+    cycle_beta(by_month, "term", hike_start, hike_end), 
+    cycle_beta(by_month, "term", cut_start, cut_end),
+    ]
+
+fig, ax = plt.subplots(figsize=(8, 5))
+group_centers = [0, 1]
+width = 0.35
+overnight_bars = ax.bar([c - width/2 for c in group_centers], overnight_betas, width, label="Overnight deposits")
+term_bars = ax.bar([c + width/2 for c in group_centers], term_betas, width, label="Term deposits (up to 1 year)")
+ax.bar_label(overnight_bars, fmt="%.2f")
+ax.bar_label(term_bars, fmt="%.2f")
+ax.set_xticks(group_centers, ["Hiking 2022-23", "Cutting 2024-25"])
+ax.axhline(1, color="gray", linestyle="--", linewidth=0.8, label="Full pass-through")
+ax.set_title("Banks pass on three quarters of ECB moves to term deposits,\na tenth to overnight")
+ax.set_ylabel("Share of DFR change passed on")
+ax.set_ylim(0, 1.15)
+ax.legend(loc="upper center", ncol=3, frameon=False)
+ax.spines[["top", "right"]].set_visible(False)
+fig.text(0.01, -0.02, "Source: ECB Data Portal (FM, MIR). Cycle betas, monthly average DFR.", fontsize=8, color="gray")
+fig.savefig("figures/deposit_betas.png", dpi=150, bbox_inches="tight")
