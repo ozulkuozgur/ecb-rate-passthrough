@@ -142,6 +142,7 @@ for column in ["overnight", "term"]:
 # advance: about two ECB meetings ahead, half a year behind. Correlation
 # measures timing, not size (that is the beta). Consecutive DFR moves and
 # monthly averaging spread the peak over several k, so read it as an indicator.
+print("\nLag analysis (correlation of monthly changes, DFR shifted by k months)")
 changes = by_month[["dfr", "term", "overnight"]].diff()
 for k in range(-3, 7):
     correlation_term = changes["term"].corr(changes["dfr"].shift(k))
